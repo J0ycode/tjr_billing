@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tjr
+      POSTGRES_USER: tjr
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - tjr_db:/var/lib/postgresql/data
+    networks:
+      # unique name: the app also joins boonbaby_default, where "db" is boonbaby's database
+      internal: { aliases: [tjr-db] }
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tjr -d tjr"]
+      interval: 10s
+      retries: 5
+
+  app:
+    build: .
+    image: tjr-app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://tjr:${DB_PASSWORD}@tjr-db:5432/tjr
+      PORT: 4000
+    depends_on:
+      db: { condition: service_healthy }
+    networks:
+      internal: {}
+      # boonbaby's Caddy reaches this container as tjr-app:4000
+      proxy: { aliases: [tjr-app] }
+
+volumes:
+  tjr_db:
+
+networks:
+  internal: {}
+  proxy:
+    external: true
+    name: boonbaby_default
