@@ -10,6 +10,7 @@ import { Payments, BankQueue, Expenses } from './pages/Money.jsx';
 import { DayClose, StockCount } from './pages/Close.jsx';
 import { Tally } from './pages/Tally.jsx';
 import { Users, Settings } from './pages/Admin.jsx';
+import { System } from './pages/System.jsx';
 
 function Brand() {
   return (
@@ -66,6 +67,7 @@ const ICONS = {
   lock: 'M5 11h14v10H5zM8 11V7a4 4 0 018 0v4',
   chart: 'M3 3v18h18M7 15l4-4 3 3 6-7',
   user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',
+  pulse: 'M3 12h4l3-8 4 16 3-8h4',
   gear: 'M12 15a3 3 0 100-6 3 3 0 000 6zM19 12l2-1-1-3-2 .5-1.5-1.5.5-2-3-1-1 2h-2l-1-2-3 1 .5 2L6 7.5 4 7 3 10l2 1v2l-2 1 1 3 2-.5 1.5 1.5-.5 2 3 1 1-2h2l1 2 3-1-.5-2 1.5-1.5 2 .5 1-3-2-1z',
 };
 const Icon = ({ d }) => (
@@ -79,7 +81,7 @@ const NAV = [
   ['Money', [['/payments', 'Payments', 'wallet'], ['/expenses', 'Expenses & Cash', 'cash'], ['/bank', 'Bank Section', 'bank']]],
   ['Stock & Close', [['/stock-count', 'Stock Count', 'list'], ['/day-close', 'Day Close', 'lock']]],
   ['Owner', [['/reports', 'Reports', 'chart', isOwner]]],
-  ['Admin', [['/users', 'Users', 'user', isAdmin], ['/settings', 'Settings', 'gear', isAdmin]]],
+  ['Admin', [['/users', 'Users', 'user', isAdmin], ['/settings', 'Settings', 'gear', isAdmin], ['/system', 'System', 'pulse', isAdmin]]],
 ];
 const EXTRA_TITLES = { '/intake': 'Stock In', '/bills/': 'Bill', '/sales/': 'Sale Bill', '/parties/': 'Ledger' };
 
@@ -170,6 +172,7 @@ export default function App() {
         <Route path="/reports" element={<Guard ok={isOwner()}><Tally /></Guard>} />
         <Route path="/users" element={<Guard ok={isAdmin()}><Users /></Guard>} />
         <Route path="/settings" element={<Guard ok={isAdmin()}><Settings /></Guard>} />
+        <Route path="/system" element={<Guard ok={isAdmin()}><System /></Guard>} />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </Shell>

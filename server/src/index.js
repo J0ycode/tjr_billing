@@ -13,12 +13,15 @@ import purchaseRoutes from './routes/purchases.js';
 import saleRoutes from './routes/sales.js';
 import paymentRoutes from './routes/payments.js';
 import tallyRoutes from './routes/tally.js';
+import adminRoutes from './routes/admin.js';
+import { metricsMiddleware } from './metrics.js';
 
 const app = express();
 app.set('trust proxy', 1);
 app.use(helmet());
 app.use(express.json({ limit: '200kb' }));
 
+app.use('/api', metricsMiddleware);
 app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, limit: 20 }), authRoutes);
 app.use('/api', auth);
 app.use('/api/users', adminOnly, userRoutes);
@@ -27,6 +30,7 @@ app.use('/api', purchaseRoutes);
 app.use('/api/sales', saleRoutes);
 app.use('/api', paymentRoutes);
 app.use('/api/tally', tallyRoutes);
+app.use('/api/admin', adminRoutes);
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 
 const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../client/dist');

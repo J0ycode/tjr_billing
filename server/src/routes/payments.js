@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { q, tx } from '../db.js';
-import { ownerUp } from '../auth.js';
+import { adminOnly, ownerUp } from '../auth.js';
 import { HttpError, addPayments, date, id, money, num, oneOf, round2, str, writableDay } from '../util.js';
 
 const r = Router();
@@ -45,7 +45,7 @@ r.get('/bank-queue', async (req, res) => {
   res.json(rows);
 });
 
-r.post('/payments/:id/mark-paid', ownerUp, async (req, res) => {
+r.post('/payments/:id/mark-paid', adminOnly, async (req, res) => {
   const b = req.body || {};
   const { rowCount } = await q(
     `UPDATE payments SET status = 'paid', utr = $1, pay_date = $2, paid_at = now()
