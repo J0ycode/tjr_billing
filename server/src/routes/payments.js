@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { q, tx } from '../db.js';
 import { ownerUp } from '../auth.js';
-import { HttpError, addPayments, date, id, money, num, oneOf, round2, str } from '../util.js';
+import { HttpError, addPayments, date, id, money, num, oneOf, round2, str, writableDay } from '../util.js';
 
 const r = Router();
 
@@ -29,7 +29,7 @@ r.post('/payments', async (req, res) => {
     const cash = money(b.cash_amount, 'cash');
     const bank = money(b.bank_amount, 'bank');
     if (!round2(cash + bank)) throw new HttpError(400, 'Enter a cash or bank amount');
-    return addPayments(c, { partyId, day: date(b.pay_date, 'date'), kind, cash, bank,
+    return addPayments(c, { partyId, day: writableDay(req, date(b.pay_date, 'date')), kind, cash, bank,
       note: str(b.note, 'note', { optional: true }), userId: req.user.id });
   });
   res.status(201).json(rows);
@@ -80,7 +80,7 @@ r.post('/expenses', async (req, res) => {
   const { rows } = await q(
     `INSERT INTO expenses (exp_date, amount, mode, note, kind, category, created_by)
      VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
-    [date(b.exp_date, 'date'), num(b.amount, 'amount'), oneOf(b.mode || 'cash', 'mode', ['cash', 'bank']),
+    [writableDay(req, date(b.exp_date, 'date')), num(b.amount, 'amount'), oneOf(b.mode || 'cash', 'mode', ['cash', 'bank']),
       str(b.note, 'note', { optional: true }) || '', oneOf(b.kind || 'expense', 'kind', ['expense', 'cash_in']),
       str(b.category, 'category', { optional: true }), req.user.id],
   );

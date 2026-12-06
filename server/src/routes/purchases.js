@@ -2,8 +2,7 @@ import { Router } from 'express';
 import { q, tx } from '../db.js';
 import { ownerUp } from '../auth.js';
 import {
-  HttpError, addPayments, assertParty, date, ensurePrices, id, money, num, oneOf, partyBalance, round2, round3, str,
-} from '../util.js';
+  HttpError, addPayments, assertParty, date, ensurePrices, id, money, num, oneOf, partyBalance, round2, round3, str, writableDay } from '../util.js';
 import { createSale } from './sales.js';
 
 const r = Router();
@@ -33,7 +32,7 @@ r.post('/intakes', async (req, res) => {
     const { rows } = await c.query(
       `INSERT INTO intakes (party_id, grade_id, entry_date, gross_qty, deduction_qty, note, created_by)
        VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
-      [b.party_id, id(b.grade_id, 'grade'), date(b.entry_date), gross, ded, str(b.note, 'note', { optional: true }), req.user.id],
+      [b.party_id, id(b.grade_id, 'grade'), writableDay(req, date(b.entry_date)), gross, ded, str(b.note, 'note', { optional: true }), req.user.id],
     );
     return rows[0];
   });
@@ -166,6 +165,7 @@ export async function insertBill(c, b, userId) {
 }
 
 r.post('/bills', async (req, res) => {
+  writableDay(req, date(req.body?.bill_date, 'bill date'));
   const bill = await tx(async (c) => insertBill(c, req.body || {}, req.user.id));
   res.status(201).json(bill);
 });
@@ -199,7 +199,7 @@ r.post('/bills/quick', async (req, res) => {
   const action = oneOf(b.action, 'action', ['finish', 'hold']);
   const out = await tx(async (c) => {
     const partyId = await resolveParty(c, b, action);
-    const day = date(b.bill_date, 'date');
+    const day = writableDay(req, date(b.bill_date, 'date'));
     const all = (Array.isArray(b.items) ? b.items : []).filter((x) => x.grade_id);
     // Rows marked sell (spices, coconut, accessories given to the customer) become a sale on the same bill.
     const sells = all.filter((x) => x.side === 'sell').map((x) => ({

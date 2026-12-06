@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { q, tx } from '../db.js';
 import { ownerUp } from '../auth.js';
-import { HttpError, addPayments, date, id, money, num, round2, round3, str } from '../util.js';
+import { HttpError, addPayments, date, id, money, num, round2, round3, str, writableDay } from '../util.js';
 
 const r = Router();
 
@@ -73,7 +73,7 @@ r.post('/', async (req, res) => {
     const partyId = id(b.party_id, 'party');
     const p = await c.query('SELECT id FROM parties WHERE id = $1', [partyId]);
     if (!p.rows[0]) throw new HttpError(400, 'Party not found');
-    const saleDate = date(b.sale_date, 'sale date');
+    const saleDate = writableDay(req, date(b.sale_date, 'sale date'));
     const lines = (Array.isArray(b.lines) ? b.lines : []).map((l) => {
       const qty = round3(num(l.qty, 'qty'));
       const rate = num(l.rate, 'rate', { allowZero: true });

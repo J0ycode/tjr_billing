@@ -96,3 +96,10 @@ export async function addPayments(client, { partyId, day, kind, cash, bank, bill
 export function money(v, name) {
   return v === '' || v == null ? 0 : round2(num(v, name, { allowZero: true }));
 }
+
+// Staff may only enter today's records; owner/admin may enter or correct any day.
+export function writableDay(req, d) {
+  if (req.user.role === 'owner' || req.user.role === 'admin') return d;
+  if (d !== todayStr()) throw new HttpError(403, "Staff can only enter today's date. Ask the owner to enter older days.");
+  return d;
+}
