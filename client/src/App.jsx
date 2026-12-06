@@ -76,7 +76,7 @@ const Icon = ({ d }) => (
 const NAV = [
   ['Daily', [['/', 'Dashboard', 'home'], ['/billing', 'Billing', 'bill'], ['/held', 'Stock Held', 'box'], ['/prices', 'Prices', 'tag']]],
   ['Trade', [['/bills', 'Bills', 'file'], ['/sales', 'Sales', 'cart'], ['/parties', 'Customers & Dealers', 'users']]],
-  ['Money', [['/payments', 'Payments', 'wallet'], ['/expenses', 'Expenses & Cash', 'cash'], ['/bank', 'Bank Section', 'bank', isOwner]]],
+  ['Money', [['/payments', 'Payments', 'wallet'], ['/expenses', 'Expenses & Cash', 'cash'], ['/bank', 'Bank Section', 'bank']]],
   ['Stock & Close', [['/stock-count', 'Stock Count', 'list'], ['/day-close', 'Day Close', 'lock']]],
   ['Owner', [['/reports', 'Reports', 'chart', isOwner]]],
   ['Admin', [['/users', 'Users', 'user', isAdmin], ['/settings', 'Settings', 'gear', isAdmin]]],
@@ -166,7 +166,7 @@ export default function App() {
         <Route path="/expenses" element={<Expenses />} />
         <Route path="/stock-count" element={<StockCount />} />
         <Route path="/day-close" element={<DayClose />} />
-        <Route path="/bank" element={<Guard ok={isOwner()}><BankQueue /></Guard>} />
+        <Route path="/bank" element={<BankQueue />} />
         <Route path="/reports" element={<Guard ok={isOwner()}><Tally /></Guard>} />
         <Route path="/users" element={<Guard ok={isAdmin()}><Users /></Guard>} />
         <Route path="/settings" element={<Guard ok={isAdmin()}><Settings /></Guard>} />

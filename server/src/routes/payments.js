@@ -36,7 +36,7 @@ r.post('/payments', async (req, res) => {
 });
 
 // owner/admin: all pending bank payouts with customer bank details
-r.get('/bank-queue', ownerUp, async (req, res) => {
+r.get('/bank-queue', async (req, res) => {
   const { rows } = await q(
     `SELECT pm.*, p.name AS party, p.phone, p.bank_holder, p.bank_name, p.bank_account, p.bank_ifsc, p.upi_id
      FROM payments pm JOIN parties p ON p.id = pm.party_id

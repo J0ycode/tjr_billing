@@ -46,7 +46,7 @@ r.get('/dashboard', async (req, res) => {
     stock: stock.rows.map((s) => ({ ...s, buy_rate: priceMap[s.grade_id]?.buy_rate ?? null, carried: priceMap[s.grade_id]?.carried ?? false })),
     prices_pending: stock.rows.some((s) => !priceMap[s.grade_id] || priceMap[s.grade_id].carried),
     today: { ...today.rows[0], cash_closing: book.closing },
-    pending_bank: isOwnerUp(req) ? pendingBank.rows[0] : null,
+    pending_bank: pendingBank.rows[0],
     day_close: close.rows[0] || null,
   });
 });

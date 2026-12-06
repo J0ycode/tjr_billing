@@ -68,7 +68,7 @@ export function BankQueue() {
                 ? <>{p.bank_holder}<br />{p.bank_name} · A/c <b>{p.bank_account}</b><br />IFSC <b>{p.bank_ifsc}</b></>
                 : <span className="msg err">No bank details</span>}{p.upi_id && <div>UPI {p.upi_id}</div>}</td>
               <td className="n" data-label="Amount"><b>{money(p.amount)}</b></td>
-              <td data-label="Done"><MarkPaid p={p} onDone={reload} /></td>
+              <td data-label="Done">{isOwner() ? <MarkPaid p={p} onDone={reload} /> : <span className="tag pending">waiting for owner</span>}</td>
             </tr>
           ))}
         </tbody>
