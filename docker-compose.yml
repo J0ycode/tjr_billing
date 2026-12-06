@@ -24,6 +24,9 @@ services:
     environment:
       DATABASE_URL: postgres://tjr:${DB_PASSWORD}@tjr-db:5432/tjr
       PORT: 4000
+    volumes:
+      # read-only, so the admin health check can see when the last nightly backup ran
+      - ./backups:/backups:ro
     depends_on:
       db: { condition: service_healthy }
     networks:

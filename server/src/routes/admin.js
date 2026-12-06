@@ -100,8 +100,20 @@ r.get('/health', async (req, res) => {
   const errRate = api.requests ? api.errors / api.requests : 0;
   add('API error rate', errRate > 0.02 ? 'warn' : 'ok', `${(errRate * 100).toFixed(2)}%`);
   add('API p95', api.p95_ms > 800 ? 'warn' : 'ok', `${api.p95_ms} ms`);
-  if (process.env.BACKUP_OK === '1') add('Backups', 'ok', 'Backups confirmed by configuration');
-  else add('Backups', 'warn', 'No automatic DB backup configured');
+  // nightly dumps land in /backups (mounted read-only from /opt/tjr/backups)
+  try {
+    const files = (await fs.promises.readdir('/backups')).filter((f) => /^tjr-.*\.sql\.gz$/.test(f));
+    const stats = await Promise.all(files.map((f) => fs.promises.stat(`/backups/${f}`)));
+    const newest = stats.sort((x, y) => y.mtimeMs - x.mtimeMs)[0];
+    if (!newest) add('Backups', 'fail', 'No backup found');
+    else {
+      const hours = (Date.now() - newest.mtimeMs) / 3600000;
+      const detail = `Last ${hours.toFixed(1)} h ago · ${(newest.size / 1024).toFixed(0)} KB · ${files.length} kept`;
+      add('Backups', hours > 50 ? 'fail' : hours > 26 ? 'warn' : 'ok', detail);
+    }
+  } catch {
+    add('Backups', 'fail', 'Backup folder not mounted');
+  }
 
   res.json({ server, disk, api, db, pool: poolInfo, checks, generated_at: new Date().toISOString() });
 });
