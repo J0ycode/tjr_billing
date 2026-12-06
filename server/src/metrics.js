@@ -9,10 +9,10 @@ const paths = new Map();
 const minutes = new Map();
 let slowest = [];
 
+const MAX_PATHS = 200;
+// Only matched route templates become labels; any other URL shares one bucket so random paths cannot grow memory.
 const label = (req) =>
-  req.route?.path
-    ? `${req.baseUrl}${typeof req.route.path === 'string' ? req.route.path : ''}`
-    : `${req.baseUrl}${req.path}`.replace(/\/\d+(?=\/|$)/g, '/:id');
+  req.route?.path && typeof req.route.path === 'string' ? `${req.method} ${req.baseUrl}${req.route.path}` : 'unmatched';
 
 export function metricsMiddleware(req, res, next) {
   const start = process.hrtime.bigint();
@@ -24,7 +24,8 @@ export function metricsMiddleware(req, res, next) {
     pos = (pos + 1) % MAX;
     if (filled < MAX) filled++;
     const p = label(req);
-    const e = paths.get(p) || { count: 0, total: 0 };
+    const e = paths.get(p) || (paths.size < MAX_PATHS ? { count: 0, total: 0 } : null);
+    if (!e) return;
     e.count++;
     e.total += ms;
     paths.set(p, e);
